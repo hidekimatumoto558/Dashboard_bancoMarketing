@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Insights Bancários</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f97316;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0;
+        }
+        
+        header p {
+            margin: 5px 0 0 0;
+            color: var(--text-muted);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        select {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            background-color: #f8fafc;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+        
+        select:hover, select:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-container.wide {
+            grid-column: 1 / -1; 
+        }
+
+        .chart-container h2 {
+            font-size: 1.1rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            width: 100%;
+            text-align: left;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+        
+        .chart-wrapper {
+            width: 100%;
+            position: relative;
+        }
+
+        @media (max-width: 900px) {
+            header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div>
+                <h1>Dashboard Analítico 360º</h1>
+                <p>Análise de Conversão da Campanha Bancária</p>
+            </div>
+            <div class="filter-group">
+                <label for="monthFilter">Filtrar Base de Dados:</label>
+                <select id="monthFilter">
+                    <option value="todos">Todos os Meses do Ano</option>
+                    <option value="jan">Janeiro</option>
+                    <option value="fev">Fevereiro</option>
+                    <option value="mar">Março</option>
+                    <option value="abr">Abril</option>
+                    <option value="mai">Maio</option>
+                    <option value="jun">Junho</option>
+                    <option value="jul">Julho</option>
+                    <option value="ago">Agosto</option>
+                    <option value="set">Setembro</option>
+                    <option value="out">Outubro</option>
+                    <option value="nov">Novembro</option>
+                    <option value="dez">Dezembro</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="charts-grid">
+            
+            <div class="chart-container wide">
+                <h2>1. Aceitação por Faixa Etária (Volume Bruto)</h2>
+                <div class="chart-wrapper" style="height: 300px;">
+                    <canvas id="ageChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>2. Top 6 Profissões (Volume de Vendas)</h2>
+                <div class="chart-wrapper" style="height: 250px;">
+                    <canvas id="jobChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>3. Taxa de Aceitação (%) por Tipo de Dívida</h2>
+                <div class="chart-wrapper" style="height: 250px;">
+                    <canvas id="financialChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>4. O Tempo é Dinheiro? (Duração da Ligação)</h2>
+                <div class="chart-wrapper" style="height: 250px;">
+                    <canvas id="durationChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>5. Fadiga de Contato (Insistência funciona?)</h2>
+                <div class="chart-wrapper" style="height: 250px;">
+                    <canvas id="contactChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Título Atualizado para o Gráfico de Celular vs Fixo -->
+            <div class="chart-container">
+                <h2>6. Contatos: Celular vs Fixo (Barras)</h2>
+                <div class="chart-wrapper" style="height: 250px; display: flex; justify-content: center;">
+                    <canvas id="deviceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>7. Fidelidade de Marca (Se o cliente já comprou antes...)</h2>
+                <div class="chart-wrapper" style="height: 250px;">
+                    <canvas id="fidelityChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const dbData = {"todos": {"age_counts": [95, 500, 977, 982, 634, 533, 417, 391, 354, 406], "prof_counts": [1301, 840, 708, 631, 516, 369], "fin_rates": {"inadimplencia": [11.8, 6.38], "emprestimo": [12.66, 6.68], "financiamento": [16.7, 7.7]}, "duracao": [8.95, 3.69], "contatos_rate": [14.6, 11.2, 11.19, 9.0, 6.41], "contatos_tipo": [4369, 390], "fidelidade": [64.73, 9.86]}, "mai": {"age_counts": [9, 102, 203, 213, 133, 89, 57, 55, 42, 22], "prof_counts": [169, 138, 227, 133, 43, 98], "fin_rates": {"inadimplencia": [6.78, 3.33], "emprestimo": [6.93, 5.47], "financiamento": [14.2, 5.67]}, "duracao": [11.47, 3.84], "contatos_rate": [7.57, 6.35, 7.55, 6.1, 3.83], "contatos_tipo": [633, 31], "fidelidade": [50.85, 5.95]}, "jun": {"age_counts": [7, 70, 93, 91, 85, 51, 54, 50, 27, 18], "prof_counts": [135, 78, 89, 73, 36, 46], "fin_rates": {"inadimplencia": [10.25, 9.01], "emprestimo": [10.79, 6.68], "financiamento": [12.04, 7.68]}, "duracao": [9.45, 3.44], "contatos_rate": [11.88, 12.08, 8.47, 8.18, 5.87], "contatos_tipo": [320, 20], "fidelidade": [66.95, 8.94]}, "jul": {"age_counts": [9, 77, 122, 102, 78, 69, 58, 44, 33, 35], "prof_counts": [119, 93, 113, 69, 49, 59], "fin_rates": {"inadimplencia": [9.17, 6.82], "emprestimo": [10.38, 6.18], "financiamento": [10.94, 7.13]}, "duracao": [11.47, 3.77], "contatos_rate": [9.83, 10.26, 7.89, 9.83, 7.0], "contatos_tipo": [555, 61], "fidelidade": [72.73, 8.17]}, "ago": {"age_counts": [15, 30, 94, 148, 75, 84, 64, 70, 66, 42], "prof_counts": [211, 146, 60, 61, 66, 30], "fin_rates": {"inadimplencia": [11.11, 5.15], "emprestimo": [11.61, 5.46], "financiamento": [10.77, 12.15]}, "duracao": [8.99, 3.24], "contatos_rate": [24.73, 9.24, 13.07, 7.13, 5.89], "contatos_tipo": [651, 32], "fidelidade": [63.77, 9.21]}, "out": {"age_counts": [9, 29, 42, 47, 31, 36, 24, 26, 31, 48], "prof_counts": [84, 56, 21, 37, 50, 13], "fin_rates": {"inadimplencia": [43.77, 0], "emprestimo": [44.07, 40.0], "financiamento": [44.31, 41.92]}, "duracao": [5.88, 3.97], "contatos_rate": [44.56, 39.77, 54.24, 35.29, 30.77], "contatos_tipo": [249, 57], "fidelidade": [72.52, 37.56]}, "nov": {"age_counts": [6, 21, 78, 77, 48, 54, 32, 31, 27, 29], "prof_counts": [104, 65, 46, 42, 35, 28], "fin_rates": {"inadimplencia": [10.29, 3.66], "emprestimo": [11.1, 5.92], "financiamento": [14.12, 7.0]}, "duracao": [9.25, 3.65], "contatos_rate": [11.59, 9.0, 9.16, 8.99, 5.56], "contatos_tipo": [351, 39], "fidelidade": [56.74, 8.44]}, "dez": {"age_counts": [1, 8, 24, 10, 6, 8, 10, 7, 6, 20], "prof_counts": [25, 11, 5, 12, 21, 8], "fin_rates": {"inadimplencia": [46.73, 0], "emprestimo": [47.78, 27.27], "financiamento": [47.4, 43.9]}, "duracao": [6.86, 4.29], "contatos_rate": [42.71, 56.36, 58.82, 28.57, 27.27], "contatos_tipo": [86, 14], "fidelidade": [66.67, 40.49]}, "jan": {"age_counts": [5, 13, 26, 19, 12, 9, 15, 10, 12, 21], "prof_counts": [21, 22, 11, 20, 24, 13], "fin_rates": {"inadimplencia": [10.04, 16.67], "emprestimo": [11.17, 4.25], "financiamento": [13.72, 4.03]}, "duracao": [9.02, 3.96], "contatos_rate": [10.28, 9.26, 9.09, 12.5, 20.83], "contatos_tipo": [129, 12], "fidelidade": [60.94, 7.69]}, "fev": {"age_counts": [11, 40, 85, 72, 48, 32, 34, 32, 36, 51], "prof_counts": [112, 76, 32, 49, 61, 18], "fin_rates": {"inadimplencia": [16.83, 2.86], "emprestimo": [18.24, 7.44], "financiamento": [21.23, 10.51]}, "duracao": [7.31, 3.5], "contatos_rate": [20.1, 16.62, 14.52, 13.82, 7.9], "contatos_tipo": [399, 38], "fidelidade": [69.23, 13.65]}, "mar": {"age_counts": [6, 23, 45, 44, 19, 29, 11, 16, 23, 32], "prof_counts": [83, 29, 10, 31, 37, 14], "fin_rates": {"inadimplencia": [51.99, 0], "emprestimo": [52.55, 42.31], "financiamento": [52.75, 49.56]}, "duracao": [5.05, 3.02], "contatos_rate": [58.04, 49.65, 52.38, 43.75, 30.56], "contatos_tipo": [222, 22], "fidelidade": [76.67, 48.44]}, "abr": {"age_counts": [13, 58, 120, 118, 71, 49, 33, 37, 31, 47], "prof_counts": [153, 100, 77, 68, 49, 28], "fin_rates": {"inadimplencia": [19.55, 54.55], "emprestimo": [21.02, 10.06], "financiamento": [42.64, 10.1]}, "duracao": [7.74, 4.29], "contatos_rate": [22.65, 16.67, 17.04, 17.69, 15.29], "contatos_tipo": [533, 39], "fidelidade": [62.02, 17.73]}, "set": {"age_counts": [4, 29, 45, 41, 28, 23, 25, 13, 20, 41], "prof_counts": [85, 26, 17, 36, 45, 14], "fin_rates": {"inadimplencia": [46.37, 100.0], "emprestimo": [47.18, 33.33], "financiamento": [46.67, 45.74]}, "duracao": [6.22, 3.7], "contatos_rate": [46.43, 46.9, 55.36, 33.33, 33.33], "contatos_tipo": [241, 25], "fidelidade": [77.27, 37.36]}};
+
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        
+        let ageChart, jobChart, financialChart, durationChart, contactChart, deviceChart, fidelityChart;
+
+        function initCharts() {
+            const ageCtx = document.getElementById('ageChart').getContext('2d');
+            ageChart = new Chart(ageCtx, {
+                type: 'bar',
+                data: { labels: ['18-22', '23-27', '28-32', '33-37', '38-42', '43-47', '48-52', '53-57', '58-62', '63+'], datasets: [{ label: 'Volume Bruto', data: [], backgroundColor: '#3b82f6', borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const jobCtx = document.getElementById('jobChart').getContext('2d');
+            jobChart = new Chart(jobCtx, {
+                type: 'bar',
+                data: { labels: ['Gestão', 'Técnico', 'Operário', 'Administrativo', 'Aposentado', 'Serviços'], datasets: [{ label: 'Volume Bruto', data: [], backgroundColor: '#f97316', borderRadius: 4 }] },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+            });
+
+            // NOVO: Legendas mais fáceis de entender para o Gráfico 3
+            const finCtx = document.getElementById('financialChart').getContext('2d');
+            financialChart = new Chart(finCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Inadimplência', 'Empréstimo Pessoal', 'Financiamento Imobiliário'],
+                    datasets: [
+                        { label: 'Cliente SEM essa dívida', data: [], backgroundColor: '#10b981', borderRadius: 4 },
+                        { label: 'Cliente COM a dívida', data: [], backgroundColor: '#ef4444', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { tooltip: { callbacks: { label: (ctx) => 'Taxa de Conversão: ' + ctx.raw + '%' } } } }
+            });
+
+            const durCtx = document.getElementById('durationChart').getContext('2d');
+            durationChart = new Chart(durCtx, {
+                type: 'bar',
+                data: { labels: ['Sucesso (Aceitaram)', 'Falha (Recusaram)'], datasets: [{ label: 'Minutos', data: [], backgroundColor: ['#10b981', '#ef4444'], borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const contCtx = document.getElementById('contactChart').getContext('2d');
+            contactChart = new Chart(contCtx, {
+                type: 'line',
+                data: { labels: ['1º Lig.', '2º Lig.', '3º Lig.', '4º Lig.', '5º+ Lig.'], datasets: [{ label: 'Taxa de Aceite (%)', data: [], borderColor: '#8b5cf6', backgroundColor: 'rgba(139, 92, 246, 0.2)', borderWidth: 3, fill: true, tension: 0.3, pointRadius: 5 }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // NOVO: Gráfico de Celular vs Fixo convertido de Rosca para Barras
+            const devCtx = document.getElementById('deviceChart').getContext('2d');
+            deviceChart = new Chart(devCtx, {
+                type: 'bar',
+                data: { labels: ['Celular', 'Telefone Fixo'], datasets: [{ label: 'Volume de Ligações', data: [], backgroundColor: ['#3b82f6', '#94a3b8'], borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const fidCtx = document.getElementById('fidelityChart').getContext('2d');
+            fidelityChart = new Chart(fidCtx, {
+                type: 'bar',
+                data: { labels: ['Já comprou antes', 'Cliente Novo / Recusou antes'], datasets: [{ label: 'Taxa de Conversão Atual (%)', data: [], backgroundColor: ['#f59e0b', '#cbd5e1'], borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function updateCharts(month) {
+            const data = dbData[month] || dbData['todos'];
+
+            ageChart.data.datasets[0].data = data.age_counts;
+            ageChart.update();
+
+            jobChart.data.datasets[0].data = data.prof_counts;
+            jobChart.update();
+
+            financialChart.data.datasets[0].data = [data.fin_rates.inadimplencia[0], data.fin_rates.emprestimo[0], data.fin_rates.financiamento[0]];
+            financialChart.data.datasets[1].data = [data.fin_rates.inadimplencia[1], data.fin_rates.emprestimo[1], data.fin_rates.financiamento[1]];
+            financialChart.update();
+
+            durationChart.data.datasets[0].data = data.duracao;
+            durationChart.update();
+
+            contactChart.data.datasets[0].data = data.contatos_rate;
+            contactChart.update();
+
+            deviceChart.data.datasets[0].data = data.contatos_tipo;
+            deviceChart.update();
+
+            fidelityChart.data.datasets[0].data = data.fidelidade;
+            fidelityChart.update();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            updateCharts('todos');
+
+            document.getElementById('monthFilter').addEventListener('change', function(e) {
+                updateCharts(e.target.value);
+            });
+        });
+    </script>
+</body>
+</html>
